@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Maharashtra AI Travel Planner{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 520px; padding-top: 3rem; padding-bottom: 4rem;">
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow-md);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="nav-brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.5rem;">✨</div>
+      <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--dark);">Create Your Account</h1>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem;">Unlock custom ML preference profiles and saved itineraries</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div style="margin-bottom: 1.25rem;">
+        <label for="username" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Username</label>
+        <input type="text" id="username" name="username" required placeholder="e.g. wanderer_mh" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <label for="email" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <label for="password" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Password</label>
+        <input type="password" id="password" name="password" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label for="confirm_password" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <button type="submit" class="btn btn-accent btn-lg" style="width: 100%;">
+        Register Free Account →
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.75rem; font-size: 0.88rem; color: var(--muted);">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="font-weight: 600;">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

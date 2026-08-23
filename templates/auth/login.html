@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Maharashtra AI Travel Planner{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; padding-top: 3rem; padding-bottom: 4rem;">
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow-md);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="nav-brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.5rem;">🏛️</div>
+      <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--dark);">Welcome Back</h1>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem;">Sign in to access and manage your custom itineraries</p>
+    </div>
+
+    <!-- Quick Demo Credential Fill Buttons -->
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 1.5rem; text-align: center;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 0.5rem;">QUICK TEST LOGINS</div>
+      <div style="display: flex; gap: 0.5rem; justify-content: center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('traveler@example.com', 'Traveler@123')">
+          👤 Demo User
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('admin@maharashtra.ai', 'Admin@12345')">
+          🔑 Admin
+        </button>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div style="margin-bottom: 1.25rem;">
+        <label for="email" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Email Address</label>
+        <input type="email" id="email" name="email" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label for="password" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Password</label>
+        <input type="password" id="password" name="password" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+        <label style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; color: #475569; cursor: pointer;">
+          <input type="checkbox" name="remember" checked> Remember me
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Sign In →
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.75rem; font-size: 0.88rem; color: var(--muted);">
+      Don't have an account? <a href="{{ url_for('auth.register') }}" style="font-weight: 600;">Create free account</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillLogin(email, pass) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pass;
+}
+</script>
+{% endblock %}

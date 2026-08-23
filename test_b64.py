@@ -1,0 +1,1 @@
+print('Base64 writing works perfectly!')

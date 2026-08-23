@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if dest %}Edit {{ dest.name }}{% else %}Add New Destination{% endif %} | Admin{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px; padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+    <a href="{{ url_for('admin.list_destinations') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1rem;">← Back to List</a>
+    <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 1.5rem;">
+      {% if dest %}Edit Destination: {{ dest.name }}{% else %}Add New Destination{% endif %}
+    </h1>
+
+    <form method="POST">
+      <div style="margin-bottom: 1rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Destination Name</label>
+        <input type="text" name="name" value="{{ dest.name if dest else '' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+      </div>
+
+      <div class="grid grid-cols-2" style="margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">District</label>
+          <input type="text" name="district" value="{{ dest.district if dest else '' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Region</label>
+          <input type="text" name="region" value="{{ dest.region if dest else '' }}" required placeholder="e.g. Western Maharashtra" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Destination Type</label>
+        <input type="text" name="destination_type" value="{{ dest.destination_type if dest else '' }}" required placeholder="e.g. Hill Station, Nature & Viewpoints" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+      </div>
+
+      <div class="grid grid-cols-2" style="margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Ideal Duration (Days)</label>
+          <input type="text" name="ideal_duration_days" value="{{ dest.ideal_duration_days if dest else '2-3' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Approx Coordinates (lat,lng)</label>
+          <input type="text" name="approx_coordinates" value="{{ dest.approx_coordinates if dest else '18.0,74.0' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Best Season</label>
+        <input type="text" name="best_season" value="{{ dest.best_season if dest else 'October to March' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Image URL</label>
+        <input type="url" name="image_url" value="{{ dest.image_url if dest else '' }}" placeholder="https://images.unsplash.com/..." style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Save Destination ✓
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

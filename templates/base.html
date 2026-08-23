@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Maharashtra Smart AI Travel Itinerary Planner{% endblock %}</title>
+  
+  <!-- Google Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Core App Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/timeline.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('public.index') }}" class="nav-brand">
+        <div class="nav-brand-icon">🏛️</div>
+        <span>Maharashtra <span style="color: var(--primary);">AI Travel</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="{{ url_for('public.index') }}" class="nav-link">Home</a></li>
+        <li><a href="{{ url_for('public.explore') }}" class="nav-link">Destinations</a></li>
+        <li><a href="{{ url_for('planner.create_trip') }}" class="nav-link">Plan Itinerary</a></li>
+        <li><a href="{{ url_for('public.about') }}" class="nav-link">AIML Architecture</a></li>
+        {% if current_user.is_authenticated and current_user.is_admin %}
+        <li><a href="{{ url_for('admin.dashboard') }}" class="nav-link" style="color: #ea580c; font-weight: 700;">Admin Panel</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('planner.create_trip') }}" class="btn btn-accent btn-sm">
+          <span>✨ Create Trip</span>
+        </a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('planner.my_trips') }}" class="btn btn-outline btn-sm">My Trips</a>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm" title="Logout">🚪</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Notification Messages -->
+  <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <span style="cursor: pointer;" onclick="this.parentElement.remove()">&times;</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Body -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div>
+        <div class="nav-brand" style="color: white; margin-bottom: 0.75rem;">
+          <div class="nav-brand-icon">🏛️</div>
+          <span>Maharashtra <span style="color: #38bdf8;">AI Travel</span></span>
+        </div>
+        <p style="font-size: 0.88rem; line-height: 1.6; max-width: 320px;">
+          An academic AI/ML-powered travel recommendation and constraint-based itinerary planner featuring 10 authoritative destinations across Maharashtra.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Planner</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('planner.create_trip') }}">Start Planning</a></li>
+          <li><a href="{{ url_for('public.explore') }}">Explore Destinations</a></li>
+          <li><a href="{{ url_for('planner.my_trips') }}">Saved Itineraries</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Academic & ML</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('public.about') }}">Cosine Similarity</a></li>
+          <li><a href="{{ url_for('public.about') }}">11-D Feature Space</a></li>
+          <li><a href="{{ url_for('public.about') }}">Dataset & Sources</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Administration</h4>
+        <ul class="footer-links">
+          {% if current_user.is_authenticated and current_user.is_admin %}
+            <li><a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a></li>
+            <li><a href="{{ url_for('admin.list_attractions') }}">Manage Attractions</a></li>
+          {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Admin Login</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Maharashtra Smart AI Travel Planner • Academic AIML Mini-Project</p>
+      <p style="color: #64748b;">Powered by Python Flask, Scikit-Learn & NumPy</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

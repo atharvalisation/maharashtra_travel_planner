@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage {{ entity_name }}s | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; padding-top: 2rem; padding-bottom: 4rem;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 0.5rem;">← Back to Dashboard</a>
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--dark);">Manage {{ entity_name }}s ({{ items|length }})</h1>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem;">
+      {% if entity_name == 'Destination' %}
+      <a href="{{ url_for('admin.add_destination') }}" class="btn btn-accent btn-sm">➕ Add Destination</a>
+      {% elif entity_name == 'Attraction' %}
+      <a href="{{ url_for('admin.add_attraction') }}" class="btn btn-accent btn-sm">➕ Add Attraction & ML Vector</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Search Filter Input -->
+  <div style="margin-bottom: 1rem;">
+    <input type="text" id="table-search-input" placeholder="🔍 Search records..." style="width: 100%; max-width: 380px; padding: 0.65rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 0.9rem; font-family: inherit;">
+  </div>
+
+  <!-- Data Table -->
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name / Details</th>
+          <th>Location / Region</th>
+          <th>Key Metrics</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <code>
+              {% if entity_name == 'Destination' %}{{ item.destination_id }}
+              {% elif entity_name == 'Attraction' %}{{ item.attraction_id }}
+              {% elif entity_name == 'Hotel' %}{{ item.hotel_id }}
+              {% elif entity_name == 'Restaurant' %}{{ item.restaurant_id }}
+              {% elif entity_name == 'Activity' %}{{ item.activity_id }}
+              {% elif entity_name == 'Route' %}{{ item.route_id }}
+              {% endif %}
+            </code>
+          </td>
+          <td>
+            {% if entity_name == 'Route' %}
+              <b>{{ item.from_attraction }} ➔ {{ item.to_attraction }}</b>
+              <br><small style="color: var(--muted);">Inter-spot Route</small>
+            {% else %}
+              <b>{{ item.name }}</b>
+              {% if entity_name == 'Attraction' %}
+              <br><small style="color: var(--muted);">{{ item.category }}</small>
+              {% elif entity_name == 'Hotel' %}
+              <br><small style="color: var(--muted);">{{ item.type }}</small>
+              {% elif entity_name == 'Restaurant' %}
+              <br><small style="color: var(--muted);">{{ item.cuisine }}</small>
+              {% elif entity_name == 'Activity' %}
+              <br><small style="color: var(--muted);">{{ item.duration }} • {{ item.difficulty }}</small>
+              {% endif %}
+            {% endif %}
+          </td>
+          <td>
+            {% if entity_name == 'Destination' %}
+              {{ item.region }} ({{ item.district }})
+            {% elif entity_name == 'Attraction' %}
+              {{ item.destination.name if item.destination else '' }}
+            {% elif entity_name in ['Hotel', 'Restaurant', 'Route'] %}
+              {{ item.destination }}
+            {% else %}
+              Maharashtra
+            {% endif %}
+          </td>
+          <td>
+            {% if entity_name in ['Attraction', 'Hotel', 'Restaurant'] %}
+              <span style="color: #f59e0b; font-weight: bold;">{{ item.rating }} ★</span>
+            {% elif entity_name == 'Route' %}
+              {{ item.distance_km }} km (~{{ item.travel_time_min }} min)
+            {% elif entity_name == 'Destination' %}
+              {{ item.ideal_duration_days }} Days
+            {% elif entity_name == 'Activity' %}
+              ₹{{ item.indicative_cost_inr }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.35rem;">
+              {% if entity_name == 'Destination' %}
+              <a href="{{ url_for('admin.edit_destination', id=item.destination_id) }}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('admin.delete_destination', id=item.destination_id) }}" onsubmit="return confirm('Delete this destination and its attractions?')">
+                <button type="submit" class="btn btn-outline btn-sm" style="color: #ef4444; border-color: #fca5a5;">🗑️</button>
+              </form>
+              {% elif entity_name == 'Attraction' %}
+              <a href="{{ url_for('admin.edit_attraction', id=item.attraction_id) }}" class="btn btn-outline btn-sm">Edit / ML</a>
+              <form method="POST" action="{{ url_for('admin.delete_attraction', id=item.attraction_id) }}" onsubmit="return confirm('Delete this attraction?')">
+                <button type="submit" class="btn btn-outline btn-sm" style="color: #ef4444; border-color: #fca5a5;">🗑️</button>
+              </form>
+              {% else %}
+              <span style="font-size: 0.8rem; color: var(--muted);">Read-only seed</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

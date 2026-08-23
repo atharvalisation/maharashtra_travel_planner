@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ destination.name }} Sightseeing & Travel Guide | Maharashtra AI{% endblock %}
+
+{% block content %}
+<!-- Destination Hero -->
+<div style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.95) 100%), url('{{ destination.image_url }}') center/cover; color: white; padding: 4rem 1.5rem 3rem;">
+  <div class="container" style="max-width: 1100px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <div class="badge badge-accent" style="margin-bottom: 0.75rem;">{{ destination.region }}</div>
+        <h1 style="font-size: 2.75rem; font-weight: 800; color: white; margin-bottom: 0.5rem;">{{ destination.name }}</h1>
+        <p style="font-size: 1.1rem; color: #cbd5e1; max-width: 600px;">
+          {{ destination.destination_type }} • {{ destination.district }} District
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ url_for('planner.create_trip', destination_id=destination.destination_id) }}" class="btn btn-accent btn-lg">
+          <span>✨ Plan Itinerary for {{ destination.name }}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Info Chips -->
+    <div style="display: flex; gap: 1.5rem; margin-top: 2.5rem; flex-wrap: wrap; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); padding: 1rem 1.5rem; border-radius: var(--radius-md);">
+      <div>⏱️ <b>Ideal Duration:</b> {{ destination.ideal_duration_days }} Days</div>
+      <div>🗓️ <b>Best Season:</b> {{ destination.best_season }}</div>
+      <div>📍 <b>Coordinates:</b> {{ destination.approx_coordinates }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="max-width: 1100px;">
+  <!-- Attractions Section -->
+  <div style="margin-bottom: 3.5rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 1.5rem;">
+      🏛️ Top Attractions ({{ attractions|length }})
+    </h2>
+    <div class="grid grid-cols-2">
+      {% for att in attractions %}
+      <div class="card" style="display: flex; flex-direction: column;">
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--dark);">{{ att.name }}</h3>
+            <span class="badge badge-primary">{{ att.rating }} ★</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+            🏷️ {{ att.category }} • ⏱️ ~{{ att.avg_visit_duration_hours }} hrs • 🎟️ {% if att.entry_fee_inr == 0 %}Free Entry{% else %}₹{{ att.entry_fee_inr|int }}{% endif %}
+          </p>
+          <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 1rem;">
+            {{ att.description }}
+          </p>
+          <div style="font-size: 0.82rem; color: #64748b; margin-top: auto; border-top: 1px solid #f1f5f9; padding-top: 0.5rem;">
+            🕒 <b>Hours:</b> {{ att.opening_hours }} ({{ att.open_days }})
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Activities Section -->
+  {% if activities %}
+  <div style="margin-bottom: 3.5rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 1.5rem;">
+      🎯 Popular Activities & Experiences
+    </h2>
+    <div class="grid grid-cols-3">
+      {% for act in activities %}
+      <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-sm);">
+        <div style="font-weight: 700; font-size: 1.05rem; color: var(--dark); margin-bottom: 0.25rem;">{{ act.name }}</div>
+        <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.5rem;">
+          ⏱️ {{ act.duration }} • 🧗 {{ act.difficulty }}
+        </div>
+        <p style="font-size: 0.88rem; color: #475569; margin-bottom: 0.75rem;">{{ act.description }}</p>
+        <div class="badge badge-emerald">Est. ₹{{ act.indicative_cost_inr }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stays & Dining Preview -->
+  <div class="grid grid-cols-2" style="margin-bottom: 3.5rem;">
+    <!-- Hotels -->
+    <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">🏨 Recommended Stays</h3>
+      {% for h in hotels %}
+      <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between;">
+          <b>{{ h.name }}</b>
+          <span style="font-size: 0.85rem; color: #0284c7; font-weight: 600;">₹{{ h.indicative_room_rate_per_night_inr }}</span>
+        </div>
+        <div style="font-size: 0.82rem; color: var(--muted);">{{ h.type }} • {{ h.rating }} ★</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Restaurants -->
+    <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">🍽️ Recommended Dining</h3>
+      {% for r in restaurants %}
+      <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between;">
+          <b>{{ r.name }}</b>
+          <span style="font-size: 0.85rem; color: #059669; font-weight: 600;">₹{{ r.indicative_meal_cost_inr }}</span>
+        </div>
+        <div style="font-size: 0.82rem; color: var(--muted);">{{ r.cuisine }} • {{ r.rating }} ★</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

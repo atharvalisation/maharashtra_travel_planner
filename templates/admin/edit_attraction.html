@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if att %}Edit {{ att.name }}{% else %}Add New Attraction & ML Features{% endif %} | Admin{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px; padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+    <a href="{{ url_for('admin.list_attractions') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1rem;">← Back to List</a>
+    <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 1.5rem;">
+      {% if att %}Edit Attraction & ML Vector: {{ att.name }}{% else %}Add Attraction & ML Vector{% endif %}
+    </h1>
+
+    <form method="POST">
+      <div class="grid grid-cols-2" style="margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Destination</label>
+          <select name="destination_id" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; background: white;">
+            {% for d in destinations %}
+            <option value="{{ d.destination_id }}" {% if att and att.destination_id == d.destination_id %}selected{% endif %}>
+              {{ d.name }} ({{ d.region }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Attraction Name</label>
+          <input type="text" name="name" value="{{ att.name if att else '' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Description</label>
+        <textarea name="description" rows="3" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">{{ att.description if att else '' }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-3" style="margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Category</label>
+          <input type="text" name="category" value="{{ att.category if att else 'Viewpoint / Nature' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Entry Fee (₹)</label>
+          <input type="number" step="0.1" name="entry_fee_inr" value="{{ att.entry_fee_inr if att else 0.0 }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Avg Duration (Hours)</label>
+          <input type="number" step="0.1" name="avg_visit_duration_hours" value="{{ att.avg_visit_duration_hours if att else 1.5 }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3" style="margin-bottom: 1.5rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Rating (1-5)</label>
+          <input type="number" step="0.1" min="1.0" max="5.0" name="rating" value="{{ att.rating if att else 4.5 }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Popularity</label>
+          <select name="popularity" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; background: white;">
+            <option value="High" {% if att and att.popularity == 'High' %}selected{% endif %}>High</option>
+            <option value="Medium" {% if att and att.popularity == 'Medium' %}selected{% endif %}>Medium</option>
+            <option value="Low" {% if att and att.popularity == 'Low' %}selected{% endif %}>Low</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem;">Coordinates (lat,lng)</label>
+          <input type="text" name="approx_coordinates" value="{{ att.approx_coordinates if att else '17.92,73.65' }}" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
+        </div>
+      </div>
+
+      <!-- ML Feature Vector Sliders (11 Dimensions) -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem;">
+          🤖 11-Dimensional ML Feature Matrix Vector (0.0 to 1.0)
+        </h3>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 1.25rem;">
+          These numeric feature scores feed directly into the cosine similarity recommendation engine.
+        </p>
+
+        <div class="grid grid-cols-2" style="gap: 1.25rem;">
+          {% set dimensions = [
+            ('nature_score', 'Nature Score', ml_f.nature_score if ml_f else 0.5),
+            ('adventure_score', 'Adventure Score', ml_f.adventure_score if ml_f else 0.5),
+            ('history_score', 'History Score', ml_f.history_score if ml_f else 0.5),
+            ('religious_score', 'Religious Score', ml_f.religious_score if ml_f else 0.5),
+            ('beach_score', 'Beach Score', ml_f.beach_score if ml_f else 0.5),
+            ('wildlife_score', 'Wildlife Score', ml_f.wildlife_score if ml_f else 0.5),
+            ('food_score', 'Food Score', ml_f.food_score if ml_f else 0.5),
+            ('shopping_score', 'Shopping Score', ml_f.shopping_score if ml_f else 0.5),
+            ('photography_score', 'Photography Score', ml_f.photography_score if ml_f else 0.5),
+            ('relaxation_score', 'Relaxation Score', ml_f.relaxation_score if ml_f else 0.5),
+            ('family_score', 'Family Score', ml_f.family_score if ml_f else 0.5)
+          ] %}
+
+          {% for field_name, label, val in dimensions %}
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
+              <span>{{ label }}</span>
+              <span id="val_{{ field_name }}" style="color: var(--primary);">{{ val }}</span>
+            </div>
+            <input type="range" min="0.0" max="1.0" step="0.05" name="{{ field_name }}" value="{{ val }}"
+                   oninput="document.getElementById('val_{{ field_name }}').textContent = this.value"
+                   style="width: 100%;">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Save Attraction & Re-index ML Vector ✓
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

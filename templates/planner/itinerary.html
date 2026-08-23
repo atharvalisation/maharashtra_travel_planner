@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trip.title }} | Optimized Itinerary{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1180px; padding-top: 2rem; padding-bottom: 4rem;">
+  
+  <!-- Header Bar -->
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+          <span class="badge badge-primary">📍 {{ trip.destination.name }}</span>
+          <span class="badge badge-accent">⏱️ {{ trip.num_days }} Days</span>
+          <span class="badge badge-emerald">👥 {{ trip.travel_group_type }} ({{ trip.num_travelers }} Travelers)</span>
+          <span class="badge {% if itinerary.budget_status == 'Within Budget' %}badge-emerald{% elif itinerary.budget_status == 'Optimized' %}badge-accent{% else %}badge-primary{% endif %}">
+            💰 {{ itinerary.budget_status }}
+          </span>
+        </div>
+        <h1 style="font-size: 2.1rem; font-weight: 800; color: var(--dark); margin-bottom: 0.35rem;">{{ trip.title }}</h1>
+        <p style="font-size: 0.95rem; color: var(--muted);">
+          Generated using 11-D Content-Based Recommendation & Chronological Constraint Optimization.
+        </p>
+      </div>
+
+      <!-- Export Actions -->
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('export.export_pdf', trip_id=trip.trip_id) }}" class="btn btn-primary btn-sm">
+          <span>📄 Download PDF Itinerary</span>
+        </a>
+        <a href="{{ url_for('export.export_json', trip_id=trip.trip_id) }}" class="btn btn-outline btn-sm">
+          <span>💾 JSON</span>
+        </a>
+        <a href="{{ url_for('planner.edit_itinerary', trip_id=trip.trip_id) }}" class="btn btn-outline btn-sm">
+          <span>✏️ Edit Plan</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Optimization Notes Banner -->
+    {% if itinerary.notes %}
+    <div style="margin-top: 1.5rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 0.85rem 1.25rem; font-size: 0.88rem; color: #92400e;">
+      💡 <b>Budget Optimizer:</b> {{ itinerary.notes }}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 2-Column Main View: Timeline & Sidebar -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;" class="grid">
+    
+    <!-- LEFT: Vertical Timeline -->
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--dark);">📅 Chronological Day Schedule</h2>
+      </div>
+
+      <!-- Day Tabs Navigation -->
+      <div class="day-tab-nav">
+        {% for day_num in days_dict.keys() %}
+        <button type="button" class="day-tab-btn {% if loop.first %}active{% endif %}" onclick="switchDayTab({{ day_num }})">
+          Day {{ day_num }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <!-- Day Schedule Containers -->
+      {% for day_num, items in days_dict.items() %}
+      <div id="day-container-{{ day_num }}" class="day-schedule-content" style="{% if not loop.first %}display: none;{% endif %}">
+        <div class="timeline-wrapper">
+          {% for item in items %}
+          <div class="timeline-item {% if item.item_type == 'Meal' %}item-meal{% elif item.item_type == 'Travel' %}item-travel{% endif %}">
+            <div class="timeline-dot"></div>
+            
+            <div class="timeline-card {% if item.item_type == 'Travel' %}card-transit{% endif %}">
+              <div class="timeline-header">
+                <div>
+                  <span class="timeline-time-badge">🕒 {{ item.start_time }} – {{ item.end_time }}</span>
+                  <span class="badge badge-dark" style="margin-left: 0.35rem;">{{ item.item_type }}</span>
+                </div>
+                {% if item.estimated_cost and item.estimated_cost > 0 %}
+                <span class="timeline-cost-badge">₹{{ item.estimated_cost|int }}</span>
+                {% else %}
+                <span class="badge badge-emerald">Free</span>
+                {% endif %}
+              </div>
+
+              <h3 class="timeline-title">{{ item.name }}</h3>
+              {% if item.notes %}
+              <p class="timeline-notes">{{ item.notes }}</p>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT: Map, Budget & Hotel Sidebar -->
+    <div>
+      
+      <!-- Interactive Leaflet Map -->
+      <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+        <div style="padding: 1rem 1.25rem; font-weight: 700; font-size: 1rem; border-bottom: 1px solid var(--border-color); background: #f8fafc;">
+          🗺️ Interactive Route Map
+        </div>
+        <div id="itinerary-map" style="height: 280px; width: 100%;"></div>
+      </div>
+
+      <!-- Budget Doughnut Chart & Summary -->
+      <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark);">💰 Budget Analysis</h3>
+          <span style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">₹{{ itinerary.total_estimated_cost|int }}</span>
+        </div>
+
+        <div style="height: 180px; margin-bottom: 1rem; position: relative;">
+          <canvas id="budgetChart"></canvas>
+        </div>
+
+        <div style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>🏨 Stay ({{ cat_pct.hotel }}%)</span>
+            <b>₹{{ itinerary.hotel_cost|int }}</b>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>🍲 Dining ({{ cat_pct.food }}%)</span>
+            <b>₹{{ itinerary.food_cost|int }}</b>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>🎟️ Entry Fees ({{ cat_pct.entry_fees }}%)</span>
+            <b>₹{{ itinerary.entry_fee_cost|int }}</b>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>🧗 Activities ({{ cat_pct.activities }}%)</span>
+            <b>₹{{ itinerary.activity_cost|int }}</b>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>🚗 Transport ({{ cat_pct.transport }}%)</span>
+            <b>₹{{ itinerary.transport_cost|int }}</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommended Hotel -->
+      {% if selected_hotel %}
+      <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+        <div class="badge badge-accent" style="margin-bottom: 0.5rem;">Recommended Accommodation</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--dark);">{{ selected_hotel.name }}</h4>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+          {{ selected_hotel.type }} • Rating: {{ selected_hotel.rating }} ★
+        </p>
+        <div style="font-size: 0.88rem; color: #475569;">
+          Est. Room Rate: <b>₹{{ selected_hotel.indicative_room_rate_per_night_inr }}</b> / night
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- User Feedback Box -->
+      <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <h4 style="font-size: 1.05rem; font-weight: 700; color: #0369a1; margin-bottom: 0.25rem;">Rate this AI Itinerary</h4>
+        <p style="font-size: 0.82rem; color: #0284c7; margin-bottom: 1rem;">Help our recommendation model learn and refine weights.</p>
+        
+        <form method="POST" action="{{ url_for('planner.submit_feedback', trip_id=trip.trip_id) }}">
+          <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
+            {% for star in [1, 2, 3, 4, 5] %}
+            <label style="cursor: pointer; font-size: 1.25rem;">
+              <input type="radio" name="rating" value="{{ star }}" {% if star == 5 %}checked{% endif %} style="display: none;">
+              <span class="star-btn" onclick="highlightStars({{ star }})" style="color: #f59e0b;">★</span>
+            </label>
+            {% endfor %}
+          </div>
+          <input type="text" name="comments" placeholder="Comments or feedback..." style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #bae6fd; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 0.75rem; font-family: inherit;">
+          <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+            Submit Feedback
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+// Day Tab Switching
+function switchDayTab(dayNum) {
+  document.querySelectorAll('.day-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.day-schedule-content').forEach(el => el.style.display = 'none');
+  
+  event.target.classList.add('active');
+  const target = document.getElementById('day-container-' + dayNum);
+  if (target) target.style.display = 'block';
+}
+
+// Map Initialization
+document.addEventListener('DOMContentLoaded', () => {
+  const mapCenter = {{ map_center|tojson }};
+  const mapMarkers = {{ map_markers|tojson }};
+  initItineraryMap('itinerary-map', mapCenter.lat, mapCenter.lng, mapMarkers);
+
+  // Budget Doughnut Chart
+  const ctx = document.getElementById('budgetChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Stay', 'Dining', 'Entry Fees', 'Activities', 'Transport'],
+        datasets: [{
+          data: [
+            {{ itinerary.hotel_cost }},
+            {{ itinerary.food_cost }},
+            {{ itinerary.entry_fee_cost }},
+            {{ itinerary.activity_cost }},
+            {{ itinerary.transport_cost }}
+          ],
+          backgroundColor: ['#0284c7', '#f59e0b', '#10b981', '#8b5cf6', '#64748b'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        cutout: '65%'
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

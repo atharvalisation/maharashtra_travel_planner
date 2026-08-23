@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Panel | Maharashtra AI Planner{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; padding-top: 2rem; padding-bottom: 4rem;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div class="badge badge-accent" style="margin-bottom: 0.4rem;">System Administration</div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--dark);">Control Panel & Analytics</h1>
+      <p style="color: var(--muted); font-size: 0.92rem;">Manage tourism database records, ML feature vectors, and traveler feedback.</p>
+    </div>
+    
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{{ url_for('admin.list_destinations') }}" class="btn btn-outline btn-sm">Destinations</a>
+      <a href="{{ url_for('admin.list_attractions') }}" class="btn btn-outline btn-sm">Attractions & ML</a>
+      <a href="{{ url_for('admin.list_hotels') }}" class="btn btn-outline btn-sm">Hotels</a>
+      <a href="{{ url_for('admin.list_restaurants') }}" class="btn btn-outline btn-sm">Restaurants</a>
+    </div>
+  </div>
+
+  <!-- Stat Cards Grid -->
+  <div class="grid grid-cols-4" style="margin-bottom: 2.5rem;">
+    <div class="admin-stat-card">
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--muted);">DESTINATIONS</div>
+        <div class="admin-stat-number" style="color: var(--primary);">{{ stats.destinations_count }}</div>
+      </div>
+      <div style="font-size: 2rem;">🏛️</div>
+    </div>
+
+    <div class="admin-stat-card">
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--muted);">ATTRACTIONS (ML)</div>
+        <div class="admin-stat-number" style="color: var(--accent);">{{ stats.attractions_count }}</div>
+      </div>
+      <div style="font-size: 2rem;">📍</div>
+    </div>
+
+    <div class="admin-stat-card">
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--muted);">HOTELS & RESTAURANTS</div>
+        <div class="admin-stat-number" style="color: var(--emerald);">{{ stats.hotels_count + stats.restaurants_count }}</div>
+      </div>
+      <div style="font-size: 2rem;">🏨</div>
+    </div>
+
+    <div class="admin-stat-card">
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--muted);">TRIPS GENERATED</div>
+        <div class="admin-stat-number" style="color: var(--dark);">{{ stats.trips_count }}</div>
+      </div>
+      <div style="font-size: 2rem;">🚀</div>
+    </div>
+  </div>
+
+  <!-- 2-Column Section: Feedback Logs & Recent Trips -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="grid">
+    
+    <!-- User Feedback Log -->
+    <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--dark); margin-bottom: 1rem;">
+        ⭐ Recent Traveler Feedback ({{ feedbacks|length }})
+      </h3>
+      {% if feedbacks %}
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for fb in feedbacks %}
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+            <b>{{ fb.trip.title if fb.trip else 'Trip #' ~ fb.trip_id }}</b>
+            <span style="color: #f59e0b; font-weight: bold;">{{ fb.rating }} ★</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #475569; margin: 0;">{{ fb.comments or 'No text comments provided.' }}</p>
+          <small style="color: var(--muted); font-size: 0.75rem;">{{ fb.created_at.strftime('%Y-%m-%d %H:%M') if fb.created_at else '' }}</small>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color: var(--muted); font-size: 0.9rem;">No feedback logged yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Trips Generated -->
+    <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--dark); margin-bottom: 1rem;">
+        🗺️ Recent AI Generated Trips
+      </h3>
+      {% if recent_trips %}
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for trip in recent_trips %}
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.65rem;">
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--dark);">{{ trip.title }}</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">{{ trip.destination.name }} • {{ trip.num_days }} Days • ₹{{ trip.budget|int }}</div>
+          </div>
+          <a href="{{ url_for('planner.view_itinerary', trip_id=trip.trip_id) }}" class="btn btn-outline btn-sm">View</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color: var(--muted); font-size: 0.9rem;">No trips created yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

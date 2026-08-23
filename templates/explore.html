@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Maharashtra Destinations | Smart AI Travel Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="text-align: center; max-width: 700px; margin: 0 auto 2.5rem;">
+    <div class="badge badge-primary" style="margin-bottom: 0.5rem;">Tourism Dataset</div>
+    <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--dark);">Explore 10 Curated Destinations</h1>
+    <p style="color: var(--muted); margin-top: 0.5rem;">
+      Filter destinations across Western Maharashtra, Konkan, North Maharashtra, Southern Maharashtra, Marathwada, and Vidarbha.
+    </p>
+  </div>
+
+  <!-- Destination Cards Grid -->
+  <div class="grid grid-cols-3">
+    {% for dest in destinations %}
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy">
+        <span class="badge badge-primary card-badge-top">{{ dest.region }}</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">{{ dest.name }}</h3>
+        <p class="card-subtitle">📍 {{ dest.district }} District • ⏱️ {{ dest.ideal_duration_days }} Days</p>
+        <p class="card-text">{{ dest.destination_type }}</p>
+        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+          🗓️ <b>Best Season:</b> {{ dest.best_season }}
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <a href="{{ url_for('public.destination_detail', dest_id=dest.destination_id) }}" class="btn btn-outline btn-sm" style="flex: 1;">Explore Spot</a>
+          <a href="{{ url_for('planner.create_trip', destination_id=dest.destination_id) }}" class="btn btn-primary btn-sm" style="flex: 1;">Plan Trip ✨</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

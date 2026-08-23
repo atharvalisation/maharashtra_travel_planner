@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Animations & Micro-interactions
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(2, 132, 199, 0); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.pulse-active {
+  animation: pulseGlow 2s infinite;
+}
+
+.spin-loader {
+  animation: spinSlow 1.5s linear infinite;
+}
+
+/* AI Processing Loader Overlay */
+.ai-loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.ai-pulse-circle {
+  width: 90px;
+  height: 90px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2.2rem;
+  box-shadow: 0 10px 25px rgba(2, 132, 199, 0.35);
+  animation: pulseGlow 1.8s infinite;
+  margin-bottom: 1.5rem;
+}
+
+.step-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.step-progress-item.completed {
+  color: var(--emerald);
+  font-weight: 600;
+}
+
+.step-progress-item.active {
+  color: var(--primary);
+  font-weight: 700;
+  transform: translateX(4px);
+}

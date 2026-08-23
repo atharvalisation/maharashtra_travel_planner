@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Recommendation Results | {{ trip.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 980px; padding-top: 2rem; padding-bottom: 4rem;">
+  
+  <!-- Step Indicator -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--emerald);">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: #d1fae5; color: var(--emerald); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">✓</span>
+      <span>Criteria Set</span>
+    </div>
+    <div style="color: var(--primary);">➔</div>
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">2</span>
+      <span style="font-weight: 700; color: var(--dark);">AI Recommendations</span>
+    </div>
+    <div style="color: #cbd5e1;">➔</div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--muted);">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">3</span>
+      <span>Final Timeline</span>
+    </div>
+  </div>
+
+  <!-- AI Multi-Step Animated Loader -->
+  <div id="ai-loader-container" class="ai-loader-container">
+    <div class="ai-pulse-circle">🤖</div>
+    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 0.5rem;">Analyzing Your Travel Matrix</h2>
+    <p style="color: var(--muted); margin-bottom: 2rem;">Matching 11-D preference vectors against {{ trip.destination.name }} attractions...</p>
+    
+    <div style="max-width: 480px; width: 100%; text-align: left; background: white; padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+      <div id="step-1" class="step-progress-item active">
+        <span>🔄</span> <span>Vectorizing user interest profile (11-D feature space)...</span>
+      </div>
+      <div id="step-2" class="step-progress-item">
+        <span>⏳</span> <span>Computing cosine similarity across attraction matrices...</span>
+      </div>
+      <div id="step-3" class="step-progress-item">
+        <span>⏳</span> <span>Balancing heuristic factors: Ratings, Popularity & Budget...</span>
+      </div>
+      <div id="step-4" class="step-progress-item">
+        <span>⏳</span> <span>Synthesizing Explainable AI (XAI) recommendation rationales...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Container (Initially hidden, revealed after animation) -->
+  <div id="ai-results-container" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div class="badge badge-emerald" style="margin-bottom: 0.4rem;">AI Scoring Complete</div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--dark);">Ranked Recommendations for {{ trip.destination.name }}</h1>
+        <p style="font-size: 0.9rem; color: var(--muted);">Ranked based on your interests ({% for i in interests %}{{ i|capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}) and {{ trip.travel_group_type }} travel profile.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('planner.generate_itinerary', trip_id=trip.trip_id) }}">
+        <button type="submit" class="btn btn-accent btn-lg">
+          <span>📅 Build Complete Timeline Itinerary →</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Ranked Cards Grid -->
+    <div class="grid grid-cols-2" style="margin-bottom: 2.5rem;">
+      {% for item in ranked_attractions %}
+      <div class="card">
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <div>
+              <span class="badge badge-match" style="margin-bottom: 0.35rem;">
+                🎯 {{ item.match_percentage }}% Match
+              </span>
+              <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--dark);">{{ item.name }}</h3>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-weight: 700; color: #d97706; font-size: 1.05rem;">{{ item.rating }} ★</span>
+              <div style="font-size: 0.75rem; color: var(--muted);">{{ item.popularity }} Popularity</div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+            🏷️ {{ item.category }} • ⏱️ ~{{ item.avg_visit_duration_hours }} hrs • 🎟️ {% if item.entry_fee_inr == 0 %}Free Entry{% else %}₹{{ item.entry_fee_inr|int }}{% endif %}
+          </div>
+
+          <!-- XAI Box -->
+          <div style="background: #f8fafc; border-left: 3px solid var(--primary); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 0.85rem;">
+            <div style="font-weight: 700; font-size: 0.85rem; color: var(--primary); margin-bottom: 0.25rem;">
+              💡 {{ item.explanation.headline }}
+            </div>
+            <ul style="padding-left: 1.1rem; font-size: 0.82rem; color: #475569; margin: 0;">
+              {% for r in item.explanation.reasons %}
+              <li>{{ r }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- Subscore Metrics -->
+          <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); flex-wrap: wrap; border-top: 1px solid #f1f5f9; padding-top: 0.5rem;">
+            <span>Sim: <b>{{ (item.sub_scores.similarity * 100)|int }}%</b></span> •
+            <span>Rating: <b>{{ (item.sub_scores.rating * 100)|int }}%</b></span> •
+            <span>Budget: <b>{{ (item.sub_scores.budget * 100)|int }}%</b></span> •
+            <span>Duration: <b>{{ (item.sub_scores.duration * 100)|int }}%</b></span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align: center; background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem;">
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem;">Ready to generate your custom timeline?</h3>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">Our scheduler will slot these top-ranked spots, insert meal stops at local restaurants, and calculate route times.</p>
+      
+      <form method="POST" action="{{ url_for('planner.generate_itinerary', trip_id=trip.trip_id) }}">
+        <button type="submit" class="btn btn-accent btn-lg">
+          <span>📅 Build Complete Timeline Itinerary →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/recommendations.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Plan New Travel Itinerary | Maharashtra AI Planner{% endblock %}
+
+{% block extra_head %}
+<style>
+.interest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: white;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.interest-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #f0f9ff;
+}
+
+.interest-chip.selected {
+  background: linear-gradient(135deg, var(--primary), #0369a1);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+}
+
+.interest-chip input {
+  display: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px; padding-top: 2rem; padding-bottom: 4rem;">
+  
+  <!-- Step Indicator -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">1</span>
+      <span style="font-weight: 700; color: var(--dark);">Trip Criteria</span>
+    </div>
+    <div style="color: #cbd5e1;">➔</div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--muted);">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">2</span>
+      <span>AI Recommendations</span>
+    </div>
+    <div style="color: #cbd5e1;">➔</div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--muted);">
+      <span style="width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">3</span>
+      <span>Optimized Timeline</span>
+    </div>
+  </div>
+
+  <div style="background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow-sm);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">Configure Your Maharashtra Journey</h1>
+        <p style="font-size: 0.92rem; color: var(--muted); margin-top: 0.25rem;">Our AI model uses these constraints to score attractions and optimize schedules.</p>
+      </div>
+
+      <!-- Quick Demo Scenario Button -->
+      <button type="button" id="fill-demo-scenario" class="btn btn-accent btn-sm">
+        ✨ Load Demo Preset (Mahabaleshwar Friends Trip)
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('planner.create_trip') }}">
+      
+      <!-- Destination Selection -->
+      <div style="margin-bottom: 1.5rem;">
+        <label for="destination_id" style="display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.4rem;">Select Destination</label>
+        <select id="destination_id" name="destination_id" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem; background: white;">
+          {% for d in destinations %}
+          <option value="{{ d.destination_id }}" {% if selected_dest_id == d.destination_id or (not selected_dest_id and d.destination_id == 2) %}selected{% endif %}>
+            {{ d.name }} — {{ d.region }} ({{ d.destination_type }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Grid Row 1: Duration, Budget, Group -->
+      <div class="grid grid-cols-3" style="margin-bottom: 1.5rem;">
+        <div>
+          <label for="num_days" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Duration (Days)</label>
+          <input type="number" id="num_days" name="num_days" min="1" max="7" value="3" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <label for="budget" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Total Budget (₹)</label>
+          <input type="number" id="budget" name="budget" min="1000" step="500" value="12000" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <label for="travel_group_type" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Travel Companion Group</label>
+          <select id="travel_group_type" name="travel_group_type" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem; background: white;">
+            <option value="Friends" selected>Friends (Group Activity focus)</option>
+            <option value="Solo">Solo (Trekking & Photography)</option>
+            <option value="Couple">Couple (Scenic & Relaxed)</option>
+            <option value="Family">Family (Accessible & Child-friendly)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid Row 2: Travelers, Pace, Hotel Tier -->
+      <div class="grid grid-cols-3" style="margin-bottom: 1.75rem;">
+        <div>
+          <label for="num_travelers" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Number of Travelers</label>
+          <input type="number" id="num_travelers" name="num_travelers" min="1" max="20" value="4" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <label for="pace" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Travel Pace</label>
+          <select id="pace" name="pace" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem; background: white;">
+            <option value="Relaxed">Relaxed (~2 spots/day)</option>
+            <option value="Moderate" selected>Moderate (~3 spots/day)</option>
+            <option value="Fast-paced">Fast-paced (~4 spots/day)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="hotel_type_preference" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Preferred Hotel Category</label>
+          <select id="hotel_type_preference" name="hotel_type_preference" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem; background: white;">
+            <option value="Budget">Budget / Homestay</option>
+            <option value="Mid-range" selected>Mid-range Comfort</option>
+            <option value="Premium">Premium Luxury Resort</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Daily Operating Window -->
+      <div class="grid grid-cols-2" style="margin-bottom: 1.75rem;">
+        <div>
+          <label for="daily_start_time" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Daily Start Time</label>
+          <input type="time" id="daily_start_time" name="daily_start_time" value="08:00" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <label for="daily_end_time" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Daily End / Dinner Time</label>
+          <input type="time" id="daily_end_time" name="daily_end_time" value="20:00" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;">
+        </div>
+      </div>
+
+      <!-- Interest Vectors -->
+      <div style="margin-bottom: 2rem;">
+        <label style="display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.6rem;">
+          Select Your Travel Interests (AIML Vector Dimensions)
+        </label>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          {% set all_interests = [
+            ('nature', '🌿 Nature & Waterfalls'),
+            ('adventure', '🧗 Adventure & Trekking'),
+            ('photography', '📸 Photography & Viewpoints'),
+            ('history', '🏰 Heritage & Forts'),
+            ('religious', '🛕 Temples & Pilgrimage'),
+            ('beach', '🏖️ Beaches & Coast'),
+            ('wildlife', '🐅 Wildlife & Safaris'),
+            ('food', '🍲 Local Food & Thalis'),
+            ('shopping', '🛍️ Local Markets'),
+            ('relaxation', '☕ Relaxation & Peace'),
+            ('family', '👨‍👩‍👧 Family Friendly')
+          ] %}
+          {% for key, label in all_interests %}
+          <label class="interest-chip {% if key in ['nature', 'adventure', 'photography'] %}selected{% endif %}" data-value="{{ key }}">
+            <input type="checkbox" name="interests" value="{{ key }}" {% if key in ['nature', 'adventure', 'photography'] %}checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Run AIML Recommender & Generate Itinerary →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+{% endblock %}

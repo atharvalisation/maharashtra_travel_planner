@@ -246,30 +246,6 @@ python test_app_endpoints.py
 
 ---
 
-## 🎓 Viva / Academic Review Questions & Answers
-
-<details>
-<summary><b>Q1: Why did you choose Content-Based Filtering over Collaborative Filtering?</b></summary>
-<b>Answer:</b> Collaborative Filtering suffers from the severe <i>Cold Start Problem</i> when user interaction history is sparse (typical in regional tourism platforms). Content-Based Filtering models attractions directly using engineered feature vectors (\( \vec{A}_j \)) and computes similarity against explicit user preferences (\( \vec{U} \)), delivering instant, highly relevant, and explainable recommendations without requiring millions of historical user ratings.
-</details>
-
-<details>
-<summary><b>Q2: What is the mathematical significance of Cosine Similarity here?</b></summary>
-<b>Answer:</b> Cosine similarity measures the cosine of the angle between two multi-dimensional vectors in \([0, 1]^{11}\). Because it computes the dot product normalized by vector Euclidean norms (\( \|\vec{U}\|_2 \|\vec{A}\|_2 \)), it evaluates the <i>relative orientation and preference harmony</i> of interest dimensions rather than raw magnitude, making it invariant to scaling differences.
-</details>
-
-<details>
-<summary><b>Q3: How does the system handle travel group dynamics (e.g. Friends vs Family)?</b></summary>
-<b>Answer:</b> The feature engineering module applies companion heuristic adjustment biases (e.g. `Friends` boosts adventure and photography by +0.15, while `Family` boosts accessibility and family friendliness by +0.25 and tempers high-intensity adventure by -0.15) before calculating cosine similarities.
-</details>
-
-<details>
-<summary><b>Q4: How does the Itinerary Optimizer guarantee realistic timing?</b></summary>
-<b>Answer:</b> The scheduler links consecutive attractions using pre-computed route travel times and distances from the authoritative `routes` table (with Haversine speed fallback), validates opening/closing hours, automatically inserts dedicated lunch (13:00-14:00) and dinner (19:30-20:45) intervals at local restaurants, and respects travel pace quotas (Relaxed: ~2 spots/day, Moderate: ~3 spots/day, Fast-paced: ~4 spots/day).
-</details>
-
----
-
 ## 📜 Authoritative Tourism Coverage
 
 The dataset covers 10 diverse tourism regions across Maharashtra:
